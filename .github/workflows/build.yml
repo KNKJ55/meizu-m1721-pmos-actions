@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             bmap-tools binfmt-support qemu-user-static \
-            multipath-tools python3-pip python3-venv git kmod
+            kpartx multipath-tools python3-pip python3-venv git kmod
           python3 -m venv "$RUNNER_TEMP/pmbootstrap-venv"
           git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$RUNNER_TEMP/pmbootstrap"
           git -C "$RUNNER_TEMP/pmbootstrap" fetch --depth 1 origin "$PMOS_PMBOOTSTRAP_COMMIT"
@@ -56,20 +56,44 @@ jobs:
       - name: Configure pmbootstrap
         env:
           PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
+          PMB_CONFIG: ${{ runner.temp }}/pmbootstrap.cfg
         run: |
-          mkdir -p "$PMB_WORK"
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config aports "$GITHUB_WORKSPACE/pmaports"
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config device meizu-m1721
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config ui phosh
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config user pmos
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config hostname meizu-m1721
+          # pmbootstrap init validates the pmaports channel and creates the
+          # config file. It is intentionally fed the same answers as the
+          # documented interactive setup, instead of writing an incomplete
+          # config by calling `pmbootstrap config` before init.
+          git -C "$GITHUB_WORKSPACE/pmaports" remote set-url origin https://gitlab.nura.eco/nura/pmaports.git
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" init <<EOF
+          $PMB_WORK
+          $GITHUB_WORKSPACE/pmaports
+          edge
+          meizu
+          m1721
+          pmos
+          default
+          default
+          default
+          phosh
+          openrc
+          n
+          none
+          n
+          en_US
+          meizu-m1721
+          n
+          y
+          n
+          EOF
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config device meizu-m1721
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config ui phosh
 
       - name: Build and export image
         env:
           PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
+          PMB_CONFIG: ${{ runner.temp }}/pmbootstrap.cfg
         run: |
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --no-fde --password pmos
-          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --no-fde --password pmos
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
           # Do not publish a rootfs-only or kernel-less artifact. These are the
           # files needed to boot this Qualcomm/lk2nd device.
           test -s postmarketOS-export/boot.img
