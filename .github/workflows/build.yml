@@ -28,9 +28,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             bmap-tools binfmt-support qemu-user-static \
-            python3-pip python3-venv git kmod
+            multipath-tools python3-pip python3-venv git kmod
           python3 -m venv "$RUNNER_TEMP/pmbootstrap-venv"
-          "$RUNNER_TEMP/pmbootstrap-venv/bin/pip" install --upgrade pip pmbootstrap
+          git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$RUNNER_TEMP/pmbootstrap"
+          "$RUNNER_TEMP/pmbootstrap-venv/bin/pip" install --upgrade pip
+          "$RUNNER_TEMP/pmbootstrap-venv/bin/pip" install "$RUNNER_TEMP/pmbootstrap"
           echo "$RUNNER_TEMP/pmbootstrap-venv/bin" >> "$GITHUB_PATH"
 
       - name: Overlay the m1721 port
@@ -39,6 +41,7 @@ jobs:
           cp -a temp pmaports/
           test -f pmaports/device/testing/device-meizu-m1721/deviceinfo
           test -f pmaports/device/community/linux-postmarketos-qcom-msm8953/APKBUILD
+          test "$(sed -n 's/^pmbootstrap_min_version=//p' pmaports/pmaports.cfg)" != ""
 
       - name: Configure pmbootstrap
         env:
@@ -57,6 +60,11 @@ jobs:
         run: |
           pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --no-fde --password pmos
           pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
+          # Do not publish a rootfs-only or kernel-less artifact. These are the
+          # files needed to boot this Qualcomm/lk2nd device.
+          test -s postmarketOS-export/boot.img
+          test -s postmarketOS-export/meizu-m1721.img
+          test -s postmarketOS-export/lk2nd.img
           sha256sum postmarketOS-export/* > postmarketOS-export/SHA256SUMS
 
       - name: Upload generated images

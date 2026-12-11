@@ -24,7 +24,9 @@ pmbootstrap -p "$PWD/pmaports" export /tmp/postmarketOS-export
 ```
 
 The workflow performs the same overlay and produces `postmarketOS-export/` as
-an artifact. Builds can take a long time and consume substantial disk space.
+an artifact. It also fails if `boot.img`, `meizu-m1721.img`, or `lk2nd.img` is
+missing, preventing an incomplete kernel-less artifact from being published.
+Builds can take a long time and consume substantial disk space.
 
 ## Flashing warning
 
