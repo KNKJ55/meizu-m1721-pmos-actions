@@ -16,12 +16,20 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      # Keep the build reproducible with the pmaports/pmbootstrap versions
+      # validated against this out-of-tree device overlay.
+      PMOS_PMAPORTS_COMMIT: 96e495d35ca44a1a307ebac5be2cc8a86eeb214a
+      PMOS_PMBOOTSTRAP_COMMIT: 50ced16d4766c4c5c4f7bfdd48076ad36d67bbfd
     steps:
       - name: Check out this overlay
         uses: actions/checkout@v4
 
       - name: Check out official pmaports
-        run: git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git pmaports
+        run: |
+          git clone --no-checkout https://gitlab.postmarketos.org/postmarketOS/pmaports.git pmaports
+          git -C pmaports fetch --depth 1 origin "$PMOS_PMAPORTS_COMMIT"
+          git -C pmaports checkout --detach "$PMOS_PMAPORTS_COMMIT"
 
       - name: Install host dependencies
         run: |
@@ -31,6 +39,8 @@ jobs:
             multipath-tools python3-pip python3-venv git kmod
           python3 -m venv "$RUNNER_TEMP/pmbootstrap-venv"
           git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git "$RUNNER_TEMP/pmbootstrap"
+          git -C "$RUNNER_TEMP/pmbootstrap" fetch --depth 1 origin "$PMOS_PMBOOTSTRAP_COMMIT"
+          git -C "$RUNNER_TEMP/pmbootstrap" checkout --detach "$PMOS_PMBOOTSTRAP_COMMIT"
           "$RUNNER_TEMP/pmbootstrap-venv/bin/pip" install --upgrade pip
           "$RUNNER_TEMP/pmbootstrap-venv/bin/pip" install "$RUNNER_TEMP/pmbootstrap"
           echo "$RUNNER_TEMP/pmbootstrap-venv/bin" >> "$GITHUB_PATH"
