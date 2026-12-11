@@ -11,6 +11,11 @@ overlay is maintained at
 and the kernel branch is
 [`nomorecoolnicknames/linux@meizu-m1721`](https://github.com/nomorecoolnicknames/linux/tree/meizu-m1721).
 
+The patched kernel is deliberately packaged as
+`linux-postmarketos-qcom-msm8953-meizu-m1721`, rather than reusing the generic
+MSM8953 package name. This prevents pmbootstrap from selecting a newer generic
+binary kernel without the M6 Note device patches.
+
 ## Build locally
 
 ```sh

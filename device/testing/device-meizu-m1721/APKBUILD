@@ -11,7 +11,7 @@ install="$pkgname.post-install"
 depends="
 	firmware-meizu-m1721
 	firmware-qcom-adreno-a530
-	linux-postmarketos-qcom-msm8953
+	linux-postmarketos-qcom-msm8953-meizu-m1721
 	lk2nd-msm8953
 	mkbootimg
 	msm-firmware-loader

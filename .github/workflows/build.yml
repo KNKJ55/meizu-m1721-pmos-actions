@@ -50,7 +50,7 @@ jobs:
           cp -a device pmaports/
           cp -a temp pmaports/
           test -f pmaports/device/testing/device-meizu-m1721/deviceinfo
-          test -f pmaports/device/community/linux-postmarketos-qcom-msm8953/APKBUILD
+          test -f pmaports/device/community/linux-postmarketos-qcom-msm8953-meizu-m1721/APKBUILD
           test "$(sed -n 's/^pmbootstrap_min_version=//p' pmaports/pmaports.cfg)" != ""
 
       - name: Configure pmbootstrap
@@ -107,4 +107,15 @@ jobs:
           name: postmarketos-meizu-m1721-${{ github.sha }}
           path: postmarketOS-export/
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload pmbootstrap log on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmbootstrap-log-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/pmbootstrap-work/log.txt
+            ${{ runner.temp }}/pmbootstrap.cfg
+          if-no-files-found: warn
           retention-days: 14
