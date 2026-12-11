@@ -1,0 +1,6 @@
+# pmbootstrap worktrees, caches and generated exports
+postmarketOS-export/
+pmbootstrap-work/
+pmaports/.git/
+*.img
+*.zip

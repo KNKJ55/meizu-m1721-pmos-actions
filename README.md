@@ -1,0 +1,36 @@
+# postmarketOS for Meizu M6 Note (m1721)
+
+This repository contains the unofficial `meizu-m1721` pmaports overlay and a
+GitHub Actions workflow that builds a postmarketOS `phosh` image for the Meizu
+M6 Note (Snapdragon 625 / MSM8953, aarch64).
+
+The port is not in upstream pmaports. The device recipes and kernel patches are
+therefore copied into an official pmaports checkout during CI. The source
+overlay is maintained at
+[`nomorecoolnicknames/meizu-m1721-pmaports`](https://github.com/nomorecoolnicknames/meizu-m1721-pmaports)
+and the kernel branch is
+[`nomorecoolnicknames/linux@meizu-m1721`](https://github.com/nomorecoolnicknames/linux/tree/meizu-m1721).
+
+## Build locally
+
+```sh
+git clone https://gitlab.postmarketos.org/postmarketOS/pmaports.git
+cp -a device temp pmaports/
+python3 -m pip install --user pmbootstrap
+pmbootstrap -p "$PWD/pmaports" config device meizu-m1721
+pmbootstrap -p "$PWD/pmaports" config ui phosh
+pmbootstrap -p "$PWD/pmaports" install --no-fde
+pmbootstrap -p "$PWD/pmaports" export /tmp/postmarketOS-export
+```
+
+The workflow performs the same overlay and produces `postmarketOS-export/` as
+an artifact. Builds can take a long time and consume substantial disk space.
+
+## Flashing warning
+
+This device keeps lk2nd in the first 512 KiB of the boot partition. In lk2nd
+fastboot, write the generated boot image at a **512 KiB offset**; do not erase
+or overwrite that region. Verify the image and partition name for your handset
+before flashing. The port is experimental and flashing is at your own risk.
+
+Hardware support and limitations are documented in the [device wiki page](https://wiki.nura.eco/wiki/Meizu_M6_Note_(meizu-meilan-note-6)).

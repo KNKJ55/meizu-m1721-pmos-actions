@@ -1,0 +1,68 @@
+name: Build postmarketOS (Meizu M6 Note)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'device/**'
+      - 'temp/**'
+      - '.github/workflows/build.yml'
+
+concurrency:
+  group: pmos-m1721-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out this overlay
+        uses: actions/checkout@v4
+
+      - name: Check out official pmaports
+        run: git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git pmaports
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bmap-tools binfmt-support qemu-user-static \
+            python3-pip python3-venv git kmod
+          python3 -m venv "$RUNNER_TEMP/pmbootstrap-venv"
+          "$RUNNER_TEMP/pmbootstrap-venv/bin/pip" install --upgrade pip pmbootstrap
+          echo "$RUNNER_TEMP/pmbootstrap-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Overlay the m1721 port
+        run: |
+          cp -a device pmaports/
+          cp -a temp pmaports/
+          test -f pmaports/device/testing/device-meizu-m1721/deviceinfo
+          test -f pmaports/device/community/linux-postmarketos-qcom-msm8953/APKBUILD
+
+      - name: Configure pmbootstrap
+        env:
+          PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
+        run: |
+          mkdir -p "$PMB_WORK"
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config aports "$GITHUB_WORKSPACE/pmaports"
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config device meizu-m1721
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config ui phosh
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config user pmos
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config hostname meizu-m1721
+
+      - name: Build and export image
+        env:
+          PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
+        run: |
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --no-fde --password pmos
+          pmbootstrap --as-root -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
+          sha256sum postmarketOS-export/* > postmarketOS-export/SHA256SUMS
+
+      - name: Upload generated images
+        uses: actions/upload-artifact@v4
+        with:
+          name: postmarketos-meizu-m1721-${{ github.sha }}
+          path: postmarketOS-export/
+          if-no-files-found: error
+          retention-days: 14
