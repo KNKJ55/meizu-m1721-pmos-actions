@@ -22,9 +22,10 @@ binary kernel without the M6 Note device patches.
 git clone https://gitlab.postmarketos.org/postmarketOS/pmaports.git
 cp -a device temp pmaports/
 python3 -m pip install --user pmbootstrap
-pmbootstrap -p "$PWD/pmaports" config device meizu-m1721
-pmbootstrap -p "$PWD/pmaports" config ui phosh
-pmbootstrap -p "$PWD/pmaports" install --no-fde
+pmbootstrap -p "$PWD/pmaports" init
+# In the prompts select: channel edge, vendor meizu, device m1721,
+# UI phosh, and the OpenRC service manager.
+pmbootstrap -p "$PWD/pmaports" install --password pmos
 pmbootstrap -p "$PWD/pmaports" export /tmp/postmarketOS-export
 ```
 

@@ -92,7 +92,7 @@ jobs:
           PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
           PMB_CONFIG: ${{ runner.temp }}/pmbootstrap.cfg
         run: |
-          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --no-fde --password pmos
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --password pmos
           pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
           # Do not publish a rootfs-only or kernel-less artifact. These are the
           # files needed to boot this Qualcomm/lk2nd device.
