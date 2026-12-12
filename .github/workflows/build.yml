@@ -93,6 +93,12 @@ jobs:
           PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
           PMB_CONFIG: ${{ runner.temp }}/pmbootstrap.cfg
         run: |
+          # Build the overlay packages explicitly before install. This is the
+          # documented pmbootstrap development flow and ensures apk sees the
+          # device package and its patched kernel in the local repository.
+          pmbootstrap --details-to-stdout --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" build --arch=aarch64 firmware-meizu-m1721
+          pmbootstrap --details-to-stdout --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" build --arch=aarch64 linux-postmarketos-qcom-msm8953-meizu-m1721
+          pmbootstrap --details-to-stdout --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" build --arch=aarch64 device-meizu-m1721
           if ! pmbootstrap --details-to-stdout --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --password pmos; then
             echo '===== pmbootstrap log.txt (tail) ====='
             tail -n 240 "$PMB_WORK/log.txt" || true
