@@ -93,6 +93,9 @@ jobs:
           PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
           PMB_CONFIG: ${{ runner.temp }}/pmbootstrap.cfg
         run: |
+          # Print pmbootstrap's own log when any command in this step fails,
+          # including the explicit package builds before `install`.
+          trap 'status=$?; echo "===== pmbootstrap log.txt (tail after command failure) ====="; tail -n 240 "$PMB_WORK/log.txt" || true; exit "$status"' ERR
           # Build the overlay packages explicitly before install. This is the
           # documented pmbootstrap development flow and ensures apk sees the
           # device package and its patched kernel in the local repository.
