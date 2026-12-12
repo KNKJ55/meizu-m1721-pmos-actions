@@ -86,13 +86,18 @@ jobs:
           EOF
           pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config device meizu-m1721
           pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" config ui phosh
+          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" status
 
       - name: Build and export image
         env:
           PMB_WORK: ${{ runner.temp }}/pmbootstrap-work
           PMB_CONFIG: ${{ runner.temp }}/pmbootstrap.cfg
         run: |
-          pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --password pmos
+          if ! pmbootstrap --details-to-stdout --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" install --password pmos; then
+            echo '===== pmbootstrap log.txt (tail) ====='
+            tail -n 240 "$PMB_WORK/log.txt" || true
+            exit 1
+          fi
           pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
           # Do not publish a rootfs-only or kernel-less artifact. These are the
           # files needed to boot this Qualcomm/lk2nd device.
