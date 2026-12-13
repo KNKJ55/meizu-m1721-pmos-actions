@@ -6,7 +6,7 @@
 _flavor="postmarketos-qcom-msm8953-meizu-m1721"
 pkgname=linux-$_flavor
 pkgver=7.0.9
-pkgrel=11
+pkgrel=12
 pkgdesc="Close to mainline linux kernel for Qualcomm Snapdragon MSM8953"
 arch="aarch64"
 _carch="arm64"
@@ -80,7 +80,7 @@ package() {
 }
 sha512sums="
 660bb93c2d19efe27a0c19a795801cbbf092f19589b96a857e320345b406a887498a0ab6b0e435b3ef5c244f5c193f82c8a61876853f3a6c1cf0932632d00c5f  linux-postmarketos-qcom-msm8953-meizu-m1721-v7.0.9-r0.tar.gz
-9ca4035e0c36a4210399bdb7767b60d1a4ec5372d12d7a0a7e31f8e43b6efa7cf0eeda25e63d2919a1ee365cddaa1be1322352239c3e6cd45723de3df1d53ff2  config-postmarketos-qcom-msm8953-meizu-m1721.aarch64
+acae2493f9aec53941e1a38b46267adaf704068a6093ab010ade2e944a3383abc220b2f8fe936bbe7e0f8746eb5adfa969e94076326590e76d01afbbd69ebcb7  config-postmarketos-qcom-msm8953-meizu-m1721.aarch64
 76838749961637d7c5918195363b2bb8dac6b7c442f70e43d9f1792dac784f3604a8952467a4806a67d418dd6d5ed73dcf450132894796dee55f95c749dc4619  0001-arm64-dts-qcom-add-Meizu-M6-Note-m1721.patch
 1d28a01b069e640b030462740ca3259c1d7c8a5aa395306a85c664f1ce416a1d709867c6083360afb37fd9bdb12ecbc43f6f854a0adcdce5a6a28d3d494d0d67  0002-drm-panel-add-Meizu-M6-Note-m1721-HX8399C-TCL-panel-.patch
 4e000b4d3937d718e4fc4480df0e7e5a7953cc40a9b3602a6c2dee1dfefc7a9bb93564f2fe23cfd8545542ed64ba21e9f0a954e5fd1198641b5f2a78dff6f6ae  0003-media-i2c-add-Sony-IMX362-sensor-driver.patch
