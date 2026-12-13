@@ -108,18 +108,26 @@ jobs:
             exit 1
           fi
           pmbootstrap --as-root -c "$PMB_CONFIG" -p "$GITHUB_WORKSPACE/pmaports" -w "$PMB_WORK" export "$GITHUB_WORKSPACE/postmarketOS-export"
+          # pmbootstrap export creates symlinks into its temporary work dir.
+          # Materialize them before upload so the artifact contains the images
+          # themselves and remains usable after the runner is removed.
+          mkdir -p postmarketOS-artifact
+          cp -RL postmarketOS-export/. postmarketOS-artifact/
           # Do not publish a rootfs-only or kernel-less artifact. These are the
           # files needed to boot this Qualcomm/lk2nd device.
-          test -s postmarketOS-export/boot.img
-          test -s postmarketOS-export/meizu-m1721.img
-          test -s postmarketOS-export/lk2nd.img
-          sha256sum postmarketOS-export/* > postmarketOS-export/SHA256SUMS
+          for image in boot.img meizu-m1721.img lk2nd.img; do
+            if [ ! -s "postmarketOS-artifact/$image" ]; then
+              echo "::error::Missing or empty required image: $image"
+              exit 1
+            fi
+          done
+          find postmarketOS-artifact -type f ! -name SHA256SUMS -exec sha256sum {} + > postmarketOS-artifact/SHA256SUMS
 
       - name: Upload generated images
         uses: actions/upload-artifact@v4
         with:
           name: postmarketos-meizu-m1721-${{ github.sha }}
-          path: postmarketOS-export/
+          path: postmarketOS-artifact/
           if-no-files-found: error
           retention-days: 14
 
