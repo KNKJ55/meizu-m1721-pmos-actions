@@ -6,7 +6,7 @@
 _flavor="postmarketos-qcom-msm8953-meizu-m1721"
 pkgname=linux-$_flavor
 pkgver=7.0.9
-pkgrel=12
+pkgrel=13
 pkgdesc="Close to mainline linux kernel for Qualcomm Snapdragon MSM8953"
 arch="aarch64"
 _carch="arm64"
@@ -60,19 +60,24 @@ prepare() {
 build() {
 	unset LDFLAGS
 	make ARCH="$_carch" LLVM=1 \
-		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-$_flavor"
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-$_flavor" \
+		vmlinux modules Image.gz qcom/msm8953-meizu-m1721.dtb
 }
 
 package() {
 	mkdir -p "$pkgdir"/boot
 
-	make zinstall modules_install dtbs_install \
+	make zinstall modules_install \
 		ARCH="$_carch" \
 		LLVM=1 \
 		INSTALL_PATH="$pkgdir"/boot \
 		INSTALL_MOD_PATH="$pkgdir" \
-		INSTALL_MOD_STRIP=1 \
-		INSTALL_DTBS_PATH="$pkgdir/boot/dtbs"
+		INSTALL_MOD_STRIP=1
+	# The Qualcomm DTB makefile lists devices across many SoCs. Install only
+	# the Meizu M6 Note's explicitly built DTB instead of running dtbs_install.
+	install -Dm644 \
+		"$builddir/arch/arm64/boot/dts/qcom/msm8953-meizu-m1721.dtb" \
+		"$pkgdir/boot/dtbs/qcom/msm8953-meizu-m1721.dtb"
 	rm -f "$pkgdir"/lib/modules/*/build "$pkgdir"/lib/modules/*/source
 
 	install -Dm644 "$builddir/include/config/kernel.release" \
